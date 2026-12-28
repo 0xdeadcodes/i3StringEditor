@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="I3PackStringTool/I3PackStringTool.csproj" />
+  <Project Path="I3PackStringTool.Gui/I3PackStringTool.Gui.csproj" />
+</Solution>

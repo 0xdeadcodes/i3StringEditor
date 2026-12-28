@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>I3PackStringTool.Gui</AssemblyName>
+    <RootNamespace>I3PackStringTool.Gui</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0</Version>
+    <Product>I3Pack String Tool GUI</Product>
+    <Description>Point Blank 3.123 i3Pack String Explorer, Unpack, Decode, Encode, Repack &amp; Merge Locale Studio</Description>
+
+    <!-- Self-contained Single-File EXE settings -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\I3PackStringTool\Resources\i3pack_keys.bin" LogicalName="I3PackStringTool.Resources.i3pack_keys.bin" />
+  </ItemGroup>
+</Project>

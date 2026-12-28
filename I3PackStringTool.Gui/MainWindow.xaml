@@ -1,0 +1,778 @@
+<Window x:Class="I3PackStringTool.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="I3Pack String Studio — Point Blank 3.123"
+        Width="1260" Height="800" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvasBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="{StaticResource AppFont}"
+        AllowDrop="True"
+        PreviewDragOver="Window_PreviewDragOver"
+        Drop="Window_Drop"
+        SourceInitialized="Window_SourceInitialized">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT SIDEBAR -->
+        <Border Grid.Column="0" Background="{StaticResource BgSidebarBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Brand Header -->
+                <StackPanel Grid.Row="0" Margin="18,20,16,18">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="34" Height="34" CornerRadius="8" Background="#0EA5E9" Margin="0,0,11,0">
+                            <TextBlock Text="I3" FontWeight="Bold" FontSize="15" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="I3Pack Studio" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="PB 3.123 String Tool" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Navigation -->
+                <StackPanel Grid.Row="1" Margin="0,4,0,0">
+                    <TextBlock Text="WORKSPACES" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"
+                               Margin="18,4,0,8" />
+
+                    <RadioButton x:Name="NavExplorer" Style="{StaticResource NavButton}" GroupName="Nav" IsChecked="True"
+                                 Checked="Nav_Checked" Tag="Explorer">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Explorer &amp; Editor" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavUnpack" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Checked="Nav_Checked" Tag="Unpack">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Unpack &amp; Decode" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavRepack" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Checked="Nav_Checked" Tag="Repack">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE898;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Encode &amp; Repack" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavCodec" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Checked="Nav_Checked" Tag="Codec">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8AB;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Batch Decode / Encode" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavMerge" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Checked="Nav_Checked" Tag="Merge">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEA3C;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Merge Locale" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavIntegrity" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Checked="Nav_Checked" Tag="Integrity">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEA18;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Integrity &amp; Auto-Rehash" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+
+                <!-- Threading & Engine Footer -->
+                <Border Grid.Row="2" Margin="12,12,12,14" Background="#121C30" BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="9" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="MULTI-THREAD ENGINE" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,6" />
+                        <ComboBox x:Name="CmbThreads" Style="{StaticResource ModernComboBox}" Height="32" />
+                        <TextBlock x:Name="TxtEngineHint" Text="Parallel Chunk + File Crypto"
+                                   FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,7,0,0" />
+                        <TextBlock Text="Drag &amp; drop .i3Pack ke jendela" FontSize="10.5"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- MAIN WORKSPACE + BOTTOM PROGRESS / LOG -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- CONTENT HOST -->
+            <Grid Grid.Row="0" Margin="22,18,22,12">
+
+                <!-- 1. EXPLORER & QUICK EDITOR -->
+                <Grid x:Name="PanelExplorer" Visibility="Visible">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Header + Open/Save Bar -->
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="i3Pack Explorer &amp; Live String Editor" FontSize="20" FontWeight="Bold" />
+                            <TextBlock x:Name="TxtExplorerSubtitle"
+                                       Text="Buka atau drag-and-drop file .i3Pack untuk inspeksi cepat, cari string, edit langsung, dan repack dengan verifikasi 100%."
+                                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnExplorerOpen" Content="Buka .i3Pack" Style="{StaticResource PrimaryButton}"
+                                    Click="BtnExplorerOpen_Click" Margin="0,0,8,0" />
+                            <Button x:Name="BtnExplorerQuickUnpack" Content="Unpack Semua..." Style="{StaticResource SecondaryButton}"
+                                    Click="BtnExplorerQuickUnpack_Click" IsEnabled="False" Margin="0,0,8,0" />
+                            <Button x:Name="BtnExplorerSavePack" Content="Simpan &amp; Repack .i3Pack" Style="{StaticResource SuccessButton}"
+                                    Click="BtnExplorerSavePack_Click" IsEnabled="False" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Stat Pills + Search -->
+                    <Grid Grid.Row="1" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Grid.Column="0">
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Files: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatFileCount" Text="0" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="PFN3 Mask: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatPfnMask" Text="-" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Nodes: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatNodes" Text="0" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Modified: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatModified" Text="0" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Speed: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatParseTime" Text="-" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="ProtCode: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatProtCode" Text="-" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBox x:Name="TxtExplorerSearch" Grid.Column="1" Style="{StaticResource ModernTextBox}"
+                                 Height="34" Margin="8,0,0,0" ToolTip="Filter nama file..."
+                                 TextChanged="TxtExplorerSearch_TextChanged" />
+                        <TextBlock Grid.Column="1" Text="Filter nama file..." IsHitTestVisible="False"
+                                   Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                                   VerticalAlignment="Center" Margin="20,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=TxtExplorerSearch}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+
+                    <!-- Split View: File List + Preview/Editor -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="470" MinWidth="320" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" MinWidth="320" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- File DataGrid -->
+                        <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="0" ClipToBounds="True">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <DataGrid x:Name="GridExplorerFiles" Style="{StaticResource ModernDataGrid}" BorderThickness="0"
+                                          SelectionChanged="GridExplorerFiles_SelectionChanged">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="38" />
+                                        <DataGridTextColumn Header="File Name" Binding="{Binding FileName}" Width="*" />
+                                        <DataGridTextColumn Header="Enc" Binding="{Binding EncodingLabel}" Width="74" />
+                                        <DataGridTextColumn Header="Size" Binding="{Binding SizeFormatted}" Width="78" />
+                                        <DataGridTextColumn Header="State" Binding="{Binding StatusLabel}" Width="66" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <Border Grid.Row="1" Background="#121C30" BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="0,1,0,0" Padding="10,7">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="BtnExportFile" Content="Export File" Style="{StaticResource SecondaryButton}"
+                                                Padding="10,5" FontSize="11.5" Click="BtnExportFile_Click" IsEnabled="False" Margin="0,0,6,0" />
+                                        <Button x:Name="BtnReplaceFile" Content="Replace File" Style="{StaticResource SecondaryButton}"
+                                                Padding="10,5" FontSize="11.5" Click="BtnReplaceFile_Click" IsEnabled="False" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent" />
+
+                        <!-- Right Preview / Editor Card -->
+                        <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Selected File Info -->
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock x:Name="TxtPreviewFileName" Text="Belum ada file dipilih"
+                                                   FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="TxtPreviewMeta" Text="Pilih file dari daftar di kiri untuk melihat atau mengedit kontennya."
+                                                   FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <Button x:Name="BtnApplyEdit" Grid.Column="1" Content="Terapkan Edit" Style="{StaticResource PrimaryButton}"
+                                            Padding="12,7" FontSize="12" Click="BtnApplyEdit_Click" IsEnabled="False" VerticalAlignment="Center" />
+                                </Grid>
+
+                                <!-- In-File Search Bar -->
+                                <Grid Grid.Row="1" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtFindInFile" Grid.Column="0" Style="{StaticResource ModernTextBox}"
+                                             Height="31" KeyDown="TxtFindInFile_KeyDown" />
+                                    <TextBlock Grid.Column="0" Text="Cari teks di dalam file (Enter)..." IsHitTestVisible="False"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                                               VerticalAlignment="Center" Margin="12,0,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtFindInFile}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Button x:Name="BtnFindNext" Grid.Column="1" Content="Cari Berikutnya" Style="{StaticResource SecondaryButton}"
+                                            Padding="10,5" FontSize="11.5" Margin="6,0,0,0" Click="BtnFindNext_Click" IsEnabled="False" />
+                                    <TextBlock x:Name="TxtFindMatchInfo" Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0"
+                                               FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Grid>
+
+                                <!-- Monospace Text Editor -->
+                                <TextBox x:Name="TxtPreviewEditor" Grid.Row="2"
+                                         Background="{StaticResource BgInputBrush}"
+                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                         CaretBrush="{StaticResource AccentHoverBrush}"
+                                         BorderBrush="{StaticResource BorderSubtleBrush}"
+                                         BorderThickness="1"
+                                         FontFamily="{StaticResource MonoFont}"
+                                         FontSize="12"
+                                         Padding="10"
+                                         AcceptsReturn="True"
+                                         AcceptsTab="True"
+                                         TextWrapping="NoWrap"
+                                         HorizontalScrollBarVisibility="Auto"
+                                         VerticalScrollBarVisibility="Auto"
+                                         IsReadOnly="True"
+                                         TextChanged="TxtPreviewEditor_TextChanged" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 2. UNPACK & DECODE -->
+                <ScrollViewer x:Name="PanelUnpack" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="840" HorizontalAlignment="Left" Width="820">
+                        <TextBlock Text="Unpack .i3Pack &amp; Decode String" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="Membongkar seluruh file dari arsip .i3Pack secara paralel ke folder raw\ (decrypted) dan decoded\ (UTF-8 siap edit) beserta manifest.json."
+                                   FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,18" TextWrapping="Wrap" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="File Input (.i3Pack)" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6" />
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtUnpackInput" Style="{StaticResource ModernTextBox}" Height="36" />
+                                    <Button Grid.Column="1" Content="Pilih File..." Style="{StaticResource SecondaryButton}"
+                                            Margin="8,0,0,0" Click="BtnBrowseUnpackInput_Click" />
+                                </Grid>
+
+                                <TextBlock Text="Folder Output Kerja (workDir)" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6" />
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtUnpackWorkDir" Style="{StaticResource ModernTextBox}" Height="36" />
+                                    <Button Grid.Column="1" Content="Pilih Folder..." Style="{StaticResource SecondaryButton}"
+                                            Margin="8,0,0,0" Click="BtnBrowseUnpackWorkDir_Click" />
+                                </Grid>
+
+                                <CheckBox x:Name="ChkUnpackDecode" Content="Sekaligus decode file string (PB UTF-16LE / UTF-8 BOM) ke folder decoded\ (UTF-8)"
+                                          IsChecked="True" Margin="0,0,0,18" />
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnRunUnpack" Content="Mulai Unpack &amp; Decode" Style="{StaticResource PrimaryButton}"
+                                            Padding="22,10" Click="BtnRunUnpack_Click" Margin="0,0,10,0" />
+                                    <Button x:Name="BtnOpenUnpackDir" Content="Buka Folder Output" Style="{StaticResource SecondaryButton}"
+                                            Click="BtnOpenUnpackDir_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 3. ENCODE & REPACK -->
+                <ScrollViewer x:Name="PanelRepack" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="840" HorizontalAlignment="Left" Width="820">
+                        <TextBlock Text="Encode String &amp; Repack ke .i3Pack" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="Meng-encode kembali file UTF-8 ke encoding asli klien PB (UTF-16LE BOM / UTF-8), mengenkripsi PFN3 + payload secara paralel, lalu melakukan self-verification byte-for-byte."
+                                   FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,18" TextWrapping="Wrap" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Folder Kerja Hasil Unpack (harus berisi manifest.json)" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6" />
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtRepackWorkDir" Style="{StaticResource ModernTextBox}" Height="36"
+                                             TextChanged="TxtRepackWorkDir_TextChanged" />
+                                    <Button Grid.Column="1" Content="Pilih Folder..." Style="{StaticResource SecondaryButton}"
+                                            Margin="8,0,0,0" Click="BtnBrowseRepackWorkDir_Click" />
+                                </Grid>
+
+                                <Border x:Name="RepackManifestBanner" Background="#10203A" BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="1" CornerRadius="7" Padding="10,7" Margin="0,0,0,14" Visibility="Collapsed">
+                                    <TextBlock x:Name="TxtRepackManifestInfo" FontSize="12" Foreground="{StaticResource AccentHoverBrush}" />
+                                </Border>
+
+                                <TextBlock Text="Path File Output (.i3Pack)" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6" />
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtRepackOutput" Style="{StaticResource ModernTextBox}" Height="36" />
+                                    <Button Grid.Column="1" Content="Simpan Ke..." Style="{StaticResource SecondaryButton}"
+                                            Margin="8,0,0,0" Click="BtnBrowseRepackOutput_Click" />
+                                </Grid>
+
+                                <CheckBox x:Name="ChkRepackFromDecoded" Content="Encode ulang dari folder decoded\ (UTF-8) sebelum enkripsi (matikan untuk repack langsung dari raw\)"
+                                          IsChecked="True" Margin="0,0,0,18" />
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnRunRepack" Content="Mulai Repack &amp; Verifikasi" Style="{StaticResource SuccessButton}"
+                                            Padding="22,10" Click="BtnRunRepack_Click" Margin="0,0,10,0" />
+                                    <Button Content="Buka Folder Output" Style="{StaticResource SecondaryButton}"
+                                            Click="BtnOpenRepackOutputDir_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 4. BATCH DECODE / ENCODE -->
+                <ScrollViewer x:Name="PanelCodec" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="840" HorizontalAlignment="Left" Width="820">
+                        <TextBlock Text="Batch Decode / Encode String" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="Konversi cepat file atau seluruh folder string Point Blank (UTF-16LE BOM ↔ UTF-8) secara multi-thread sambil menjaga keutuhan newline internal (\r\n vs bare \n)."
+                                   FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,18" TextWrapping="Wrap" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                    <RadioButton x:Name="RadCodecDecode" Content="Decode (PB UTF-16LE → UTF-8)" GroupName="CodecMode"
+                                                 IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" Margin="0,0,22,0"
+                                                 Checked="CodecMode_Changed" />
+                                    <RadioButton x:Name="RadCodecEncode" Content="Encode (UTF-8 → PB Binary)" GroupName="CodecMode"
+                                                 Foreground="{StaticResource TextPrimaryBrush}" FontSize="13"
+                                                 Checked="CodecMode_Changed" />
+                                </StackPanel>
+
+                                <TextBlock Text="File atau Folder Input" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6" />
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtCodecInput" Style="{StaticResource ModernTextBox}" Height="36" />
+                                    <Button Grid.Column="1" Content="File..." Style="{StaticResource SecondaryButton}"
+                                            Margin="8,0,0,0" Click="BtnBrowseCodecInputFile_Click" />
+                                    <Button Grid.Column="2" Content="Folder..." Style="{StaticResource SecondaryButton}"
+                                            Margin="6,0,0,0" Click="BtnBrowseCodecInputDir_Click" />
+                                </Grid>
+
+                                <TextBlock Text="File atau Folder Output" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6" />
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtCodecOutput" Style="{StaticResource ModernTextBox}" Height="36" />
+                                    <Button Grid.Column="1" Content="File..." Style="{StaticResource SecondaryButton}"
+                                            Margin="8,0,0,0" Click="BtnBrowseCodecOutputFile_Click" />
+                                    <Button Grid.Column="2" Content="Folder..." Style="{StaticResource SecondaryButton}"
+                                            Margin="6,0,0,0" Click="BtnBrowseCodecOutputDir_Click" />
+                                </Grid>
+
+                                <StackPanel x:Name="PanelCodecTargetEnc" Visibility="Collapsed" Margin="0,0,0,16">
+                                    <TextBlock Text="Target Encoding Output" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6" />
+                                    <ComboBox x:Name="CmbCodecEncoding" Style="{StaticResource ModernComboBox}" Width="240" HorizontalAlignment="Left" Height="34">
+                                        <ComboBoxItem Content="UTF-16LE BOM (Default PB)" Tag="Utf16LeBom" IsSelected="True" />
+                                        <ComboBoxItem Content="UTF-8 BOM" Tag="Utf8Bom" />
+                                        <ComboBoxItem Content="UTF-8 (No BOM)" Tag="Utf8" />
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <Button x:Name="BtnRunCodec" Content="Jalankan Konversi Batch" Style="{StaticResource PrimaryButton}"
+                                        HorizontalAlignment="Left" Padding="22,10" Click="BtnRunCodec_Click" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 5. MERGE LOCALE -->
+                <Grid x:Name="PanelMerge" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                        <TextBlock Text="Merge Locale .i3Pack" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="Gabungkan tabel string dari Base .i3Pack (mis. Brazil) dengan Reference .i3Pack (mis. SEAsia English) + fallback kamus PT→EN dan union SDFText."
+                                   FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="155" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Base .i3Pack:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5" />
+                            <TextBox x:Name="TxtMergeBase" Grid.Row="0" Grid.Column="1" Style="{StaticResource ModernTextBox}" Height="34" Margin="0,0,8,8" />
+                            <Button Grid.Row="0" Grid.Column="2" Content="Pilih Base..." Style="{StaticResource SecondaryButton}" Margin="0,0,0,8" Click="BtnBrowseMergeBase_Click" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Reference .i3Pack:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5" />
+                            <TextBox x:Name="TxtMergeRef" Grid.Row="1" Grid.Column="1" Style="{StaticResource ModernTextBox}" Height="34" Margin="0,0,8,8" />
+                            <Button Grid.Row="1" Grid.Column="2" Content="Pilih Ref..." Style="{StaticResource SecondaryButton}" Margin="0,0,0,8" Click="BtnBrowseMergeRef_Click" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Output .i3Pack:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5" />
+                            <TextBox x:Name="TxtMergeOutput" Grid.Row="2" Grid.Column="1" Style="{StaticResource ModernTextBox}" Height="34" Margin="0,0,8,12" />
+                            <Button Grid.Row="2" Grid.Column="2" Content="Simpan Ke..." Style="{StaticResource SecondaryButton}" Margin="0,0,0,12" Click="BtnBrowseMergeOutput_Click" />
+
+                            <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                                <Button x:Name="BtnRunMerge" Content="Jalankan Merge Locale &amp; Verifikasi" Style="{StaticResource PrimaryButton}"
+                                        Padding="20,9" Click="BtnRunMerge_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Merge Summary Pills -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Border Style="{StaticResource StatPill}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Ref Matched: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                <TextBlock x:Name="StatMergeRef" Text="0" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatPill}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="PT→EN Fallback: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                <TextBlock x:Name="StatMergeFallback" Text="0" Foreground="{StaticResource AccentHoverBrush}" FontWeight="SemiBold" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatPill}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Kept Base: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                <TextBlock x:Name="StatMergeKept" Text="0" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatPill}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Output Size: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                <TextBlock x:Name="StatMergeSize" Text="-" FontWeight="SemiBold" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Merge Results Table -->
+                    <Border Grid.Row="3" Style="{StaticResource CardBorder}" Padding="0" ClipToBounds="True">
+                        <DataGrid x:Name="GridMergeResults" Style="{StaticResource ModernDataGrid}" BorderThickness="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="40" />
+                                <DataGridTextColumn Header="File Name" Binding="{Binding FileName}" Width="*" />
+                                <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="155" />
+                                <DataGridTextColumn Header="Ref Matched" Binding="{Binding RefMatched}" Width="95" />
+                                <DataGridTextColumn Header="Fallback" Binding="{Binding FallbackTranslated}" Width="80" />
+                                <DataGridTextColumn Header="Kept" Binding="{Binding KeptBase}" Width="75" />
+                                <DataGridTextColumn Header="Size" Binding="{Binding OutputSizeFormatted}" Width="85" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+
+                <!-- 6. INTEGRITY & AUTO-REHASH -->
+                <Grid x:Name="PanelIntegrity" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                        <TextBlock Text="Integrity Checker, Auto-Rehash FileList.dat &amp; ProtectionCode Signer" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="Pindai seluruh record MD5 di Config.i3Pack → FileList.dat terhadap folder game &amp; seluruh arsip .i3Pack (PFN2/PFN3 multi-node), perbarui hash secara otomatis, dan tandatangani 16-byte HMAC-MD5 ProtectionCode."
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="155" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Folder Game PB:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5" />
+                            <TextBox x:Name="TxtIntegrityGameDir" Grid.Row="0" Grid.Column="1" Style="{StaticResource ModernTextBox}" Height="34" Margin="0,0,8,8" />
+                            <Button Grid.Row="0" Grid.Column="2" Content="Pilih Folder..." Style="{StaticResource SecondaryButton}" Margin="0,0,0,8" Click="BtnBrowseIntegrityGameDir_Click" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Config.i3Pack:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5" />
+                            <TextBox x:Name="TxtIntegrityConfigPack" Grid.Row="1" Grid.Column="1" Style="{StaticResource ModernTextBox}" Height="34" Margin="0,0,8,12" />
+                            <Button Grid.Row="1" Grid.Column="2" Content="Pilih Config..." Style="{StaticResource SecondaryButton}" Margin="0,0,0,12" Click="BtnBrowseIntegrityConfig_Click" />
+
+                            <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                                <Button x:Name="BtnRunIntegrityScan" Content="Scan Integrity (Multi-Thread)" Style="{StaticResource PrimaryButton}"
+                                        Padding="16,9" Click="BtnRunIntegrityScan_Click" Margin="0,0,8,0" />
+                                <Button x:Name="BtnRunAutoRehash" Content="Backup &amp; Auto-Rehash Config.i3Pack" Style="{StaticResource SuccessButton}"
+                                        Padding="16,9" Click="BtnRunAutoRehash_Click" Margin="0,0,8,0" />
+                                <Button x:Name="BtnSignPackSingle" Content="Sign .i3Pack..." Style="{StaticResource SecondaryButton}"
+                                        Padding="14,9" Click="BtnSignPackSingle_Click" Margin="0,0,8,0" />
+                                <Button x:Name="BtnVerifyPackProt" Content="Cek ProtectionCode..." Style="{StaticResource SecondaryButton}"
+                                        Padding="14,9" Click="BtnVerifyPackProt_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Integrity Summary Pills + Filter -->
+                    <Grid Grid.Row="2" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Records: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatIntTotal" Text="0" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Match: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatIntMatch" Text="0" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Mismatch: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatIntMismatch" Text="0" Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Missing: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatIntMissing" Text="0" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Time: " Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="StatIntTime" Text="-" Foreground="{StaticResource AccentHoverBrush}" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBox x:Name="TxtIntegrityFilter" Grid.Column="1" Style="{StaticResource ModernTextBox}"
+                                 Height="32" Margin="6,0,8,0" TextChanged="TxtIntegrityFilter_TextChanged" />
+                        <TextBlock Grid.Column="1" Text="Filter path / pack..." IsHitTestVisible="False"
+                                   Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                                   VerticalAlignment="Center" Margin="18,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=TxtIntegrityFilter}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <ComboBox x:Name="CmbIntegrityStatus" Grid.Column="2" Style="{StaticResource ModernComboBox}"
+                                  Width="140" Height="32" SelectionChanged="CmbIntegrityStatus_SelectionChanged">
+                            <ComboBoxItem Content="Semua Status" Tag="All" IsSelected="True" />
+                            <ComboBoxItem Content="Mismatch Saja" Tag="Mismatch" />
+                            <ComboBoxItem Content="Missing Saja" Tag="Missing" />
+                            <ComboBoxItem Content="Match Saja" Tag="Match" />
+                        </ComboBox>
+                    </Grid>
+
+                    <!-- Integrity DataGrid -->
+                    <Border Grid.Row="3" Style="{StaticResource CardBorder}" Padding="0" ClipToBounds="True">
+                        <DataGrid x:Name="GridIntegrity" Style="{StaticResource ModernDataGrid}" BorderThickness="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="44" />
+                                <DataGridTextColumn Header="Status" Binding="{Binding StatusLabel}" Width="84" />
+                                <DataGridTextColumn Header="Virtual Path" Binding="{Binding VirtualPath}" Width="*" />
+                                <DataGridTextColumn Header="Source" Binding="{Binding SourceLocation}" Width="165" />
+                                <DataGridTextColumn Header="Expected MD5" Binding="{Binding ExpectedMd5}" Width="135" />
+                                <DataGridTextColumn Header="Actual MD5" Binding="{Binding ActualMd5}" Width="135" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- BOTTOM PROGRESS BAR + COLLAPSIBLE LOG CONSOLE -->
+            <Border Grid.Row="1" Background="{StaticResource BgSidebarBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="18,10">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <Grid Margin="0,0,0,5">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TxtStatus" Text="Siap — buka atau drag-and-drop file .i3Pack"
+                                           FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="TxtProgressRight" Grid.Column="1" Text="0%"
+                                           FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="10,0,0,0" />
+                            </Grid>
+                            <ProgressBar x:Name="BarProgress" Style="{StaticResource ModernProgressBar}" Minimum="0" Maximum="100" Value="0" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnCancelTask" Content="Batalkan" Style="{StaticResource DangerButton}"
+                                    Padding="12,6" FontSize="12" Click="BtnCancelTask_Click" IsEnabled="False" Margin="0,0,8,0" />
+                            <Button x:Name="BtnToggleLog" Content="Log ▲" Style="{StaticResource SecondaryButton}"
+                                    Padding="12,6" FontSize="12" Click="BtnToggleLog_Click" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Collapsible Live Log Drawer -->
+                    <Border x:Name="PanelLogDrawer" Visibility="Collapsed" Margin="0,10,0,0"
+                            Background="{StaticResource BgInputBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1" CornerRadius="7" Padding="8">
+                        <Grid Height="138">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="2,0,2,6">
+                                <TextBlock Text="ACTIVITY LOG" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="Copy" Style="{StaticResource SecondaryButton}" Padding="8,3" FontSize="11"
+                                            Click="BtnCopyLog_Click" Margin="0,0,6,0" />
+                                    <Button Content="Clear" Style="{StaticResource SecondaryButton}" Padding="8,3" FontSize="11"
+                                            Click="BtnClearLog_Click" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBox x:Name="TxtLog" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                                     Foreground="#CBD5E1" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                     IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                     TextWrapping="NoWrap" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

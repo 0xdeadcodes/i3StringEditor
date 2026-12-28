@@ -1,0 +1,32 @@
+# .NET build & publish outputs
+bin/
+obj/
+publish/
+out/
+
+# Compiled binaries & debug symbols (use GitHub Releases for standalone .exe)
+*.exe
+*.dll
+*.pdb
+*.deps.json
+*.runtimeconfig.json
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Temp, backups & local work artifacts
+*.bak
+*.tmp
+*.log
+*_work/
+Thumbs.db
+desktop.ini
+
+# Keep embedded crypto key table
+!I3PackStringTool/Resources/i3pack_keys.bin
